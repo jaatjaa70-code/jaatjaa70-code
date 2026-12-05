@@ -2,6 +2,8 @@ import asyncio
 import os
 import re
 import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import yt_dlp
 from google import genai
 from telegram import Update
@@ -14,6 +16,26 @@ URL_PATTERN = re.compile(r"https?://\S+")
 MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024  # Telegram's 50 MB standard bot limit
 
 ai_client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
+
+
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is running!")
+
+    def do_HEAD(self):
+        self.send_response(200)
+        self.end_headers()
+
+    def log_message(self, format, *args):
+        pass
+
+
+def start_health_server() -> None:
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), HealthHandler)
+    server.serve_forever()
 
 
 def ask_ai(prompt: str) -> str:
@@ -56,7 +78,6 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     text = update.message.text.strip()
     match = URL_PATTERN.search(text)
 
-    # No URL found -> reply with AI
     if not match:
         try:
             reply = await asyncio.to_thread(
@@ -68,7 +89,6 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
             await update.message.reply_text(f"AI error: {e}")
         return
 
-    # URL found -> download video + generate short AI caption
     url = match.group(0)
     status_msg = await update.message.reply_text("Downloading your video...")
 
@@ -97,7 +117,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
                         f"Title: {title}\nDescription: {description}",
                     )
                 except Exception:
-                    pass  # Fall back to video title if AI summary fails
+                    pass
 
             await status_msg.edit_text("Uploading video...")
             with open(file_path, "rb") as video_file:
@@ -112,6 +132,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
 
 def main() -> None:
+    threading.Thread(target=start_health_server, daemon=True).start()
     app = ApplicationBuilder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
