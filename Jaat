@@ -142,7 +142,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-python-telegram-bot>=21.0
+    python-telegram-bot>=21.0
 yt-dlp
 google-genai
 FROM python:3.11-slim
