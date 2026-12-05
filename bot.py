@@ -26,6 +26,17 @@ MINI_APP_HTML = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Video Downloader</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  
+
+// Rewarded interstitial
+
+show_12429959().then(() => {
+    // You need to add your user reward function here, which will be executed after the user watches the ad.
+    // For more details, please refer to the detailed instructions.
+    alert('You have seen an ad!');
+})
+
+        
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -76,14 +87,7 @@ MINI_APP_HTML = """<!DOCTYPE html>
       document.getElementById("btn-audio").classList.toggle("active", m === "audio");
     }
 
-    function sendToBot() {
-      const url = document.getElementById("url").value.trim();
-      if (!url.startsWith("http")) {
-        tg.showAlert("Please paste a valid video link starting with http or https.");
-        return;
-      }
-      tg.sendData(JSON.stringify({ url: url, mode: mode }));
-    }
+3608721
   </script>
 </body>
 </html>
