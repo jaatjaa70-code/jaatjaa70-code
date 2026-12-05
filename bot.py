@@ -86,8 +86,7 @@ show_12429959().then(() => {
       document.getElementById("btn-video").classList.toggle("active", m === "video");
       document.getElementById("btn-audio").classList.toggle("active", m === "audio");
     }
-
-3608721
+<script src='//libtl.com/sdk.js' data-zone='12429959' data-sdk='show_12429959'></script>
   </script>
 </body>
 </html>
